@@ -244,24 +244,50 @@ public final class CoreMotionCompassSensorProvider: NSObject, CompassSensorProvi
     }
 
     /// Converts a 9-element orthonormal row-major 3x3 rotation matrix into a 3-element rotation vector
-    /// `(q1, q2, q3)` compatible with `MathUtils.rotationMatrixFromVector`.
+    /// `(q1, q2, q3)` compatible with `MathUtils.rotationMatrixFromVector` using Shepperd's method.
     private func rotationVectorFromMatrix(_ m: [Float]) -> RotationVector {
-        let trace = m[0] + m[4] + m[8]
-        let q0Squared = max(0.0, (trace + 1.0) / 4.0)
-        let q0 = sqrt(q0Squared)
+        let m00 = m[0], m01 = m[1], m02 = m[2]
+        let m10 = m[3], m11 = m[4], m12 = m[5]
+        let m20 = m[6], m21 = m[7], m22 = m[8]
+        let trace = m00 + m11 + m22
 
-        if q0 > 1e-4 {
-            let denom = 4.0 * q0
-            let q1 = (m[7] - m[5]) / denom
-            let q2 = (m[2] - m[6]) / denom
-            let q3 = (m[3] - m[1]) / denom
-            return RotationVector(x: q1, y: q2, z: q3)
+        var q0: Float
+        var q1: Float
+        var q2: Float
+        var q3: Float
+
+        if trace > 0 {
+            let s = sqrt(trace + 1.0) * 2.0
+            q0 = 0.25 * s
+            q1 = (m21 - m12) / s
+            q2 = (m02 - m20) / s
+            q3 = (m10 - m01) / s
+        } else if m00 > m11 && m00 > m22 {
+            let s = sqrt(1.0 + m00 - m11 - m22) * 2.0
+            q0 = (m21 - m12) / s
+            q1 = 0.25 * s
+            q2 = (m01 + m10) / s
+            q3 = (m02 + m20) / s
+        } else if m11 > m22 {
+            let s = sqrt(1.0 + m11 - m00 - m22) * 2.0
+            q0 = (m02 - m20) / s
+            q1 = (m01 + m10) / s
+            q2 = 0.25 * s
+            q3 = (m12 + m21) / s
+        } else {
+            let s = sqrt(1.0 + m22 - m00 - m11) * 2.0
+            q0 = (m10 - m01) / s
+            q1 = (m02 + m20) / s
+            q2 = (m12 + m21) / s
+            q3 = 0.25 * s
         }
 
-        // 180-degree rotation: q0 ≈ 0, extract vector part from diagonal and symmetric entries.
-        let q1 = sqrt(max(0.0, (m[0] + 1.0) / 2.0))
-        let q2 = sqrt(max(0.0, (m[4] + 1.0) / 2.0))
-        let q3 = sqrt(max(0.0, (m[8] + 1.0) / 2.0))
+        if q0 < 0 {
+            q0 = -q0
+            q1 = -q1
+            q2 = -q2
+            q3 = -q3
+        }
         return RotationVector(x: q1, y: q2, z: q3)
     }
 
@@ -547,22 +573,49 @@ public final class SimulatedCompassSensorProvider: CompassSensorProviding {
     }
 
     private static func rotationVector(fromMatrix m: [Float]) -> RotationVector {
-        let trace = m[0] + m[4] + m[8]
-        let q0Squared = max(0.0, (trace + 1.0) / 4.0)
-        let q0 = sqrt(q0Squared)
-        if q0 > 1e-4 {
-            let denom = 4.0 * q0
-            return RotationVector(
-                x: (m[7] - m[5]) / denom,
-                y: (m[2] - m[6]) / denom,
-                z: (m[3] - m[1]) / denom
-            )
+        let m00 = m[0], m01 = m[1], m02 = m[2]
+        let m10 = m[3], m11 = m[4], m12 = m[5]
+        let m20 = m[6], m21 = m[7], m22 = m[8]
+        let trace = m00 + m11 + m22
+
+        var q0: Float
+        var q1: Float
+        var q2: Float
+        var q3: Float
+
+        if trace > 0 {
+            let s = sqrt(trace + 1.0) * 2.0
+            q0 = 0.25 * s
+            q1 = (m21 - m12) / s
+            q2 = (m02 - m20) / s
+            q3 = (m10 - m01) / s
+        } else if m00 > m11 && m00 > m22 {
+            let s = sqrt(1.0 + m00 - m11 - m22) * 2.0
+            q0 = (m21 - m12) / s
+            q1 = 0.25 * s
+            q2 = (m01 + m10) / s
+            q3 = (m02 + m20) / s
+        } else if m11 > m22 {
+            let s = sqrt(1.0 + m11 - m00 - m22) * 2.0
+            q0 = (m02 - m20) / s
+            q1 = (m01 + m10) / s
+            q2 = 0.25 * s
+            q3 = (m12 + m21) / s
+        } else {
+            let s = sqrt(1.0 + m22 - m00 - m11) * 2.0
+            q0 = (m10 - m01) / s
+            q1 = (m02 + m20) / s
+            q2 = (m12 + m21) / s
+            q3 = 0.25 * s
         }
-        return RotationVector(
-            x: sqrt(max(0.0, (m[0] + 1.0) / 2.0)),
-            y: sqrt(max(0.0, (m[4] + 1.0) / 2.0)),
-            z: sqrt(max(0.0, (m[8] + 1.0) / 2.0))
-        )
+
+        if q0 < 0 {
+            q0 = -q0
+            q1 = -q1
+            q2 = -q2
+            q3 = -q3
+        }
+        return RotationVector(x: q1, y: q2, z: q3)
     }
 
     private static func rotationMatrix(yawDegrees: Double, pitchDegrees: Double, rollDegrees: Double) -> [Float] {
