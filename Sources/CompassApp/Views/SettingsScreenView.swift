@@ -121,7 +121,7 @@ public struct SettingsScreenView: View {
                             identifier: AppTestIdentifiers.settingsAuthorRow
                         ) {
                             if let url = URL(string: "mailto:philipp.bobek@mailbox.org") {
-                                openURL(url)
+                                _ = openURL(url)
                             }
                         }
 
@@ -145,7 +145,7 @@ public struct SettingsScreenView: View {
                             identifier: AppTestIdentifiers.settingsSourceCodeRow
                         ) {
                             if let url = URL(string: "https://github.com/Kr0oked/Compass") {
-                                openURL(url)
+                                _ = openURL(url)
                             }
                         }
 

@@ -2,6 +2,7 @@
 // Ported from Kr0oked/Compass (commit 70596a8) - CompassViewModelTest.kt
 
 import XCTest
+import Combine
 @testable import CompassCore
 
 final class CompassViewModelTests: XCTestCase {

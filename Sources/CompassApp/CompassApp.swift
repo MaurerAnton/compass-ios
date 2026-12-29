@@ -58,6 +58,10 @@ struct CompassApp: App {
         var coreMotionProvider: CoreMotionCompassSensorProvider?
 
         if isUITestMode {
+            let sim = SimulatedCompassSensorProvider.fromLaunchArguments(ProcessInfo.processInfo.arguments)
+            simProvider = sim
+            compassVM.bind(sensorProvider: sim)
+
             if let initialTheme = Self.stringArgument("--ui-initial-theme") {
                 switch initialTheme.lowercased() {
                 case "dark": appVM.setNightMode(.yes)
@@ -74,10 +78,6 @@ struct CompassApp: App {
             if Self.hasArgument("--ui-initial-sighting-disabled") {
                 compassVM.setSightingMode(false)
             }
-
-            let sim = SimulatedCompassSensorProvider.fromLaunchArguments(ProcessInfo.processInfo.arguments)
-            simProvider = sim
-            compassVM.bind(sensorProvider: sim)
         } else {
             let real = CoreMotionCompassSensorProvider()
             coreMotionProvider = real

@@ -35,19 +35,18 @@ final class CompassUITests: XCTestCase {
         element("navigate_back_button").tap()
     }
 
-    private func scrollAndTap(_ identifier: String, maxSwipes: Int = 6) {
+    private func gentleScrollUp() {
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.44))
+        start.press(forDuration: 0.05, thenDragTo: end)
+    }
+
+    private func scrollAndTap(_ identifier: String, maxSwipes: Int = 8) {
         let target = element(identifier)
         var swipes = 0
-        while !target.exists && swipes < maxSwipes {
-            app.swipeUp()
+        while !target.isHittable && swipes < maxSwipes {
+            gentleScrollUp()
             swipes += 1
-        }
-        if !target.isHittable {
-            var tries = 0
-            while !target.isHittable && tries < maxSwipes {
-                app.swipeUp()
-                tries += 1
-            }
         }
         target.tap()
     }
@@ -144,10 +143,12 @@ final class CompassUITests: XCTestCase {
         app.launch()
         waitUntilCompassIsDisplayed()
 
-        // Wait out 1s accuracy debounce + tap sensor status
+        // Wait out 1s accuracy debounce; auto-show dialog may already open since LOW is a warning.
         Thread.sleep(forTimeInterval: 1.4)
-        element("sensor_status_button").tap()
-        XCTAssertTrue(element("sensor_status_dialog").waitForExistence(timeout: 5))
+        if !element("sensor_status_dialog").waitForExistence(timeout: 2) {
+            element("sensor_status_button").tap()
+            XCTAssertTrue(element("sensor_status_dialog").waitForExistence(timeout: 5))
+        }
 
         // Auto-show dialog should have appeared or manual tap opens it; assert low accuracy text
         XCTAssertTrue(element("sensor_accuracy_text").waitForExistence(timeout: 3))
@@ -239,8 +240,8 @@ final class CompassUITests: XCTestCase {
 
         let materialRow = app.buttons["Material Symbols"].firstMatch
         var attempts = 0
-        while !materialRow.exists && attempts < 8 {
-            app.swipeUp()
+        while !materialRow.isHittable && attempts < 12 {
+            gentleScrollUp()
             attempts += 1
         }
         XCTAssertTrue(materialRow.waitForExistence(timeout: 5))

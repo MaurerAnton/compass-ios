@@ -20,8 +20,8 @@ public struct CompassStripView: View {
     public var body: some View {
         VStack(spacing: 6) {
             Canvas { context, size in
-                drawRuler(context: &context, size: size)
-                drawReticle(context: &context, size: size)
+                drawRuler(context: context, size: size)
+                drawReticle(context: context, size: size)
             }
             .frame(maxWidth: .infinity)
             .frame(height: 112)
@@ -42,7 +42,7 @@ public struct CompassStripView: View {
         .accessibilityValue("\(bearing.cardinalDirection.label), \(bearing.roundedDegrees)°")
     }
 
-    private func drawRuler(context: inout GraphicsContext, size: CGSize) {
+    private func drawRuler(context: GraphicsContext, size: CGSize) {
         let centerX = size.width / 2
         let baselineY = size.height * 0.72
         let pixelsPerDegree = size.width / CGFloat(Self.visibleSpanDegrees)
@@ -118,7 +118,7 @@ public struct CompassStripView: View {
         )
     }
 
-    private func drawReticle(context: inout GraphicsContext, size: CGSize) {
+    private func drawReticle(context: GraphicsContext, size: CGSize) {
         let centerX = size.width / 2
         let baselineY = size.height * 0.72
         let apexY = size.height * 0.22

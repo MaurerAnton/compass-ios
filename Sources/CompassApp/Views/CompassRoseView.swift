@@ -20,8 +20,8 @@ public struct CompassRoseView: View {
             let center = CGPoint(x: size.width / 2, y: size.height / 2)
             let metrics = CompassRoseMetrics(canvasSize: canvasSize, center: center)
 
-            drawFixedOverlay(context: &context, metrics: metrics)
-            drawRotatingRose(context: &context, metrics: metrics)
+            drawFixedOverlay(context: context, metrics: metrics)
+            drawRotatingRose(context: context, metrics: metrics)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityIdentifier(AppTestIdentifiers.compassRose)
@@ -29,7 +29,7 @@ public struct CompassRoseView: View {
         .accessibilityValue("\(azimuth.cardinalDirection.label), \(azimuth.roundedDegrees)°")
     }
 
-    private func drawFixedOverlay(context: inout GraphicsContext, metrics: CompassRoseMetrics) {
+    private func drawFixedOverlay(context: GraphicsContext, metrics: CompassRoseMetrics) {
         // Heading indicator triangle + stem
         let triangleTipY = metrics.center.y - metrics.canvasSize * 0.49
         let triangleBaseY = metrics.center.y - metrics.outerRadius * 1.14 - metrics.canvasSize * 0.02
@@ -112,7 +112,7 @@ public struct CompassRoseView: View {
         return max(7, baseSize * scale)
     }
 
-    private func drawRotatingRose(context: inout GraphicsContext, metrics: CompassRoseMetrics) {
+    private func drawRotatingRose(context: GraphicsContext, metrics: CompassRoseMetrics) {
         let azimuthDeg = CGFloat(azimuth.degrees)
         let degToRad = CGFloat.pi / 180.0
 

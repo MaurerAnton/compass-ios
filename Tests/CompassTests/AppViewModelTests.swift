@@ -2,6 +2,7 @@
 // Ported from Kr0oked/Compass (commit 70596a8) - AppViewModelTest.kt
 
 import XCTest
+import Combine
 @testable import CompassCore
 
 /// In-memory test double matching upstream `FakeSettingsRepository`.
