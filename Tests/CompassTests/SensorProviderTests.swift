@@ -91,4 +91,19 @@ final class SensorProviderTests: XCTestCase {
         XCTAssertEqual(.present, vm.locationStatus)
         XCTAssertEqual(35.6762, vm.location?.latitude ?? 0, accuracy: 0.001)
     }
+
+    func testArbitraryFrameClockwiseHeadingRotationSign() {
+        // Identity matrix represents device facing North (+Y in ENU).
+        // Rotating clockwise by 90 degrees (heading = 90°, radians = -pi/2) must map North (0,1,0) -> East (1,0,0).
+        let identity: [Float] = [
+            1, 0, 0,
+            0, 1, 0,
+            0, 0, 1,
+        ]
+        let rotated = CoreMotionCompassSensorProvider.rotateMatrixAroundZ(identity, radians: -Float.pi / 2.0)
+        // Column 1 is image of device +Y axis in world ENU: should be (+1, 0, 0) = East
+        XCTAssertEqual(rotated[1], 1.0, accuracy: 1e-5)
+        XCTAssertEqual(rotated[4], 0.0, accuracy: 1e-5)
+        XCTAssertEqual(rotated[7], 0.0, accuracy: 1e-5)
+    }
 }

@@ -118,9 +118,9 @@ struct CompassApp: App {
                     switch phase {
                     case .active:
                         compassViewModel.startSensors()
-                    case .background:
+                    case .inactive, .background:
                         compassViewModel.stopSensors()
-                    default:
+                    @unknown default:
                         break
                     }
                 }

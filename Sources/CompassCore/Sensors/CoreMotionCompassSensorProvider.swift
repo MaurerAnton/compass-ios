@@ -174,22 +174,16 @@ public final class CoreMotionCompassSensorProvider: NSObject, CompassSensorProvi
         rAndroid[8] = Float(rIos[8])
 
         // If fallback arbitrary frame was used, rotate world Yaw by measured magnetic heading.
+        // CoreLocation magneticHeading is clockwise from Magnetic North, so in right-handed ENU
+        // (X=East, Y=North, Z=Up) the corresponding rotation around +Z is -yawRad.
         var finalMatrix = rAndroid
         if usingArbitraryFrame {
             headingLock.lock()
             let heading = latestMagneticHeadingDegrees
             headingLock.unlock()
             if let heading {
-                let yawRad = heading * .pi / 180.0
-                let c = Float(cos(yawRad))
-                let s = Float(sin(yawRad))
-                let rz: [Float] = [
-                    c, s, 0,
-                    -s, c, 0,
-                    1.0, 1.0, 1.0,
-                ]
-                _ = rz
-                finalMatrix = rotateMatrixAroundZ(rAndroid, radians: Float(yawRad))
+                let yawRad = Float(heading * .pi / 180.0)
+                finalMatrix = Self.rotateMatrixAroundZ(rAndroid, radians: -yawRad)
             }
         }
 
@@ -229,7 +223,8 @@ public final class CoreMotionCompassSensorProvider: NSObject, CompassSensorProvi
         }
     }
 
-    private func rotateMatrixAroundZ(_ r: [Float], radians: Float) -> [Float] {
+    /// Applies an ENU rotation around the +Z (Up) axis: `Rz(radians) * r`.
+    public static func rotateMatrixAroundZ(_ r: [Float], radians: Float) -> [Float] {
         let c = cos(radians)
         let s = sin(radians)
         var out = r
