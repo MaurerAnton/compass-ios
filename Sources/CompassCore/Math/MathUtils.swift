@@ -82,11 +82,11 @@ public enum MathUtils {
         let zCol = 3 - xCol - yCol
         let zSign: Float = 1.0
 
-        // remapCoordinateSystem computes outR = inR * M where M's columns are the new axes.
-        for row in 0..<3 {
-            out[row * 3 + 0] = matrix[row * 3 + xCol] * xSign
-            out[row * 3 + 1] = matrix[row * 3 + yCol] * ySign
-            out[row * 3 + 2] = matrix[row * 3 + zCol] * zSign
+        // remapCoordinateSystem computes outR = M * inR where M's rows define new axes in old frame.
+        for col in 0..<3 {
+            out[0 * 3 + col] = matrix[xCol * 3 + col] * xSign
+            out[1 * 3 + col] = matrix[yCol * 3 + col] * ySign
+            out[2 * 3 + col] = matrix[zCol * 3 + col] * zSign
         }
         return out
     }

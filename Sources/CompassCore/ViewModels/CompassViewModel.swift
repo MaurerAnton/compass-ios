@@ -81,6 +81,15 @@ public final class CompassViewModel: ObservableObject {
         self.sensorProvider = sensorProvider
         sensorCancellables.removeAll()
 
+        // Subscribe to location fixes first so synchronous location emissions during permission
+        // handling are never dropped.
+        sensorProvider.locationPublisher
+            .sink { [weak self] fix in
+                self?.setLocation(fix)
+                self?.setLocationStatus(.present)
+            }
+            .store(in: &sensorCancellables)
+
         sensorProvider.eventsPublisher
             .sink { [weak self] event in
                 self?.handleSensorEvent(event)
@@ -90,13 +99,6 @@ public final class CompassViewModel: ObservableObject {
         sensorProvider.locationAuthStatePublisher
             .sink { [weak self] state in
                 self?.handleLocationAuthState(state)
-            }
-            .store(in: &sensorCancellables)
-
-        sensorProvider.locationPublisher
-            .sink { [weak self] fix in
-                self?.setLocation(fix)
-                self?.setLocationStatus(.present)
             }
             .store(in: &sensorCancellables)
     }

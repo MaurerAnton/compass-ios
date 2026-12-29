@@ -83,7 +83,7 @@ public struct WorldMagneticModel: Sendable {
     /// Ratio between Gauss-normalized and Schmidt quasi-normalized associated Legendre functions.
     private static let schmidtQuasiNormFactors: [[Float]] = {
         var factors: [[Float]] = [[1.0]]
-        for n in 1..<maxOrder {
+        for n in 1...maxOrder {
             var row = [Float](repeating: 0.0, count: n + 1)
             row[0] = factors[n - 1][0] * Float(2 * n - 1) / Float(n)
             for m in 1...n {

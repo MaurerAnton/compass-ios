@@ -85,6 +85,9 @@ public struct LicenseMetadataParser: Sendable {
     }
 }
 
+/// Internal token used to locate the bundle hosting CompassCore when called from test bundles.
+private final class LicenseBundleToken {}
+
 /// High-level license accessor mirroring upstream `LicenseRepository`.
 public final class LicenseRepository {
     private let resourceLoader: (String) -> String?
@@ -99,14 +102,25 @@ public final class LicenseRepository {
         self.resourceLoader = resourceLoader
     }
 
-    /// Creates a repository loading `.txt` files from a bundle (app bundle by default).
+    /// Creates a repository loading `.txt` files from the app bundle (or host test bundle).
     public static func bundled(in bundle: Bundle = .main) -> LicenseRepository {
-        LicenseRepository { resourceName in
-            if let url = bundle.url(forResource: resourceName, withExtension: "txt") {
-                return try? String(contentsOf: url, encoding: .utf8)
+        let fallbackBundle = Bundle(for: LicenseBundleToken.self)
+        return LicenseRepository { resourceName in
+            if let url = bundle.url(forResource: resourceName, withExtension: "txt"),
+               let text = try? String(contentsOf: url, encoding: .utf8) {
+                return text
             }
-            if let url = bundle.url(forResource: resourceName, withExtension: "txt", subdirectory: "Raw") {
-                return try? String(contentsOf: url, encoding: .utf8)
+            if let url = bundle.url(forResource: resourceName, withExtension: "txt", subdirectory: "Raw"),
+               let text = try? String(contentsOf: url, encoding: .utf8) {
+                return text
+            }
+            if let url = fallbackBundle.url(forResource: resourceName, withExtension: "txt"),
+               let text = try? String(contentsOf: url, encoding: .utf8) {
+                return text
+            }
+            if let url = fallbackBundle.url(forResource: resourceName, withExtension: "txt", subdirectory: "Raw"),
+               let text = try? String(contentsOf: url, encoding: .utf8) {
+                return text
             }
             return nil
         }

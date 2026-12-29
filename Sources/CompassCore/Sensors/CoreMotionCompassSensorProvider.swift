@@ -560,7 +560,6 @@ public final class SimulatedCompassSensorProvider: CompassSensorProviding {
     }
 
     public func requestLocation() {
-        authSubject.send(.authorized)
         if let initialLocation {
             locationSubject.send(initialLocation)
         }

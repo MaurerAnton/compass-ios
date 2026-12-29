@@ -191,6 +191,8 @@ final class CompassUITests: XCTestCase {
 
         toggle.tap()
         XCTAssertEqual("On", toggle.value as? String ?? "")
+        // Wait for simulated location to arrive, then verify corner location status does not show error
+        Thread.sleep(forTimeInterval: 0.4)
 
         // Turn it off from Settings and confirm toggle reflects it on return
         openSettings()

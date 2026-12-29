@@ -48,6 +48,25 @@ struct CompassApp: App {
             repository.resetAll()
         }
 
+        if isUITestMode {
+            if let initialTheme = Self.stringArgument("--ui-initial-theme") {
+                switch initialTheme.lowercased() {
+                case "dark": repository.setNightMode(.yes)
+                case "light": repository.setNightMode(.no)
+                default: repository.setNightMode(.followSystem)
+                }
+            }
+            if Self.hasArgument("--ui-initial-true-north") {
+                repository.setTrueNorth(true)
+            }
+            if Self.hasArgument("--ui-initial-show-field") {
+                repository.setShowMagneticFieldStrength(true)
+            }
+            if Self.hasArgument("--ui-initial-sighting-disabled") {
+                repository.setSightingMode(false)
+            }
+        }
+
         let appVM = AppViewModel(settingsRepository: repository)
         let compassVM = CompassViewModel(settingsRepository: repository)
 
@@ -61,23 +80,6 @@ struct CompassApp: App {
             let sim = SimulatedCompassSensorProvider.fromLaunchArguments(ProcessInfo.processInfo.arguments)
             simProvider = sim
             compassVM.bind(sensorProvider: sim)
-
-            if let initialTheme = Self.stringArgument("--ui-initial-theme") {
-                switch initialTheme.lowercased() {
-                case "dark": appVM.setNightMode(.yes)
-                case "light": appVM.setNightMode(.no)
-                default: appVM.setNightMode(.followSystem)
-                }
-            }
-            if Self.hasArgument("--ui-initial-true-north") {
-                compassVM.setTrueNorth(true)
-            }
-            if Self.hasArgument("--ui-initial-show-field") {
-                compassVM.setShowMagneticFieldStrength(true)
-            }
-            if Self.hasArgument("--ui-initial-sighting-disabled") {
-                compassVM.setSightingMode(false)
-            }
         } else {
             let real = CoreMotionCompassSensorProvider()
             coreMotionProvider = real
