@@ -325,7 +325,7 @@ public final class CoreMotionCompassSensorProvider: NSObject, CompassSensorProvi
     public func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
         _ = error
         // If location request failed while authorized, report not present via error event.
-        if (error as NSError).code != kCLErrorDenied {
+        if (error as NSError).code != CLError.denied.rawValue {
             eventsSubject.send(.error(.noLocationProviderAvailable))
         }
     }
