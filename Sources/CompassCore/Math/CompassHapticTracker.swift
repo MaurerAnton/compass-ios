@@ -30,7 +30,7 @@ public struct CompassHapticTracker: Sendable {
 
         guard lastWasEnabled, let lastPoint = lastFeedbackPoint else {
             // Seed silently on first enable or recovery without firing a burst.
-            self.lastFeedbackPoint = closestMark(for: bearing)
+            self.lastFeedbackPoint = Self.closestMark(for: bearing)
             return false
         }
 
@@ -40,7 +40,7 @@ public struct CompassHapticTracker: Sendable {
             pointB: lastPoint + Self.feedbackIntervalDegrees
         )
         if !insideCurrentMark {
-            self.lastFeedbackPoint = closestMark(for: bearing)
+            self.lastFeedbackPoint = Self.closestMark(for: bearing)
             return true
         }
         return false
