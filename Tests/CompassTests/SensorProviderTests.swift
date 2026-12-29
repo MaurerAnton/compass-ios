@@ -18,7 +18,7 @@ final class SensorProviderTests: XCTestCase {
             "--sim-location", "52.52,13.405",
         ])
 
-        let vm = CompassViewModel(settingsRepository: FakeSettingsRepository(), scheduler: ManualDebounceScheduler())
+        let vm = CompassViewModel(settingsRepository: FakeSettingsRepository(trueNorth: false), scheduler: ManualDebounceScheduler())
         vm.bind(sensorProvider: provider)
         provider.start()
 
@@ -36,10 +36,10 @@ final class SensorProviderTests: XCTestCase {
 
     func testSimulatedProviderSendsExplicitEvents() {
         let provider = SimulatedCompassSensorProvider()
-        let vm = CompassViewModel(settingsRepository: FakeSettingsRepository(), scheduler: ManualDebounceScheduler())
+        let vm = CompassViewModel(settingsRepository: FakeSettingsRepository(trueNorth: false), scheduler: ManualDebounceScheduler())
         vm.bind(sensorProvider: provider)
 
-        provider.sendRotationMatrix(makeRotationMatrix(yawDegrees: 180, pitchDegrees: 90))
+        provider.sendRotationMatrix(makeRotationMatrix(yawDegrees: 0, pitchDegrees: 90))
         XCTAssertEqual(.sighting, vm.compassReading.regime)
         XCTAssertEqual(180.0, vm.compassReading.sightingBearing.degrees, accuracy: 1.0)
 
