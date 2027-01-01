@@ -1,0 +1,246 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+:root {
+  --bg: #fffbfe;
+  --surface: #f3edf7;
+  --primary: #006a6a;
+  --on-primary: #ffffff;
+  --accent: #4dd0e1;
+  --text: #1c1b1f;
+  --muted: #625b71;
+  --outline: #cac4d0;
+  --error: #ba1a1a;
+}
+
+:root[data-theme='dark'] {
+  --bg: #101414;
+  --surface: #1a1f1f;
+  --primary: #4dd0e1;
+  --on-primary: #003737;
+  --accent: #4dd0e1;
+  --text: #e0e3e2;
+  --muted: #bfc9c8;
+  --outline: #3f4949;
+  --error: #ffb4ab;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+  max-width: 720px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 14px 22px;
+  gap: 12px;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 2px;
+}
+
+.top-bar h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.top-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.btn {
+  border: 1px solid var(--outline);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 38px;
+  font-family: inherit;
+}
+
+.btn.primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: transparent;
+}
+
+.btn.active {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: transparent;
+}
+
+.compass-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  position: relative;
+  background: var(--surface);
+  border-radius: 22px;
+  padding: 18px 14px;
+  min-height: 420px;
+}
+
+.compass-canvas {
+  width: 100%;
+  max-width: 380px;
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+
+.azimuth-readout {
+  text-align: center;
+}
+
+.azimuth-degrees {
+  font-size: clamp(40px, 10vw, 58px);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.azimuth-cardinal {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.field-badge {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.hold-hint {
+  position: absolute;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-weight: 700;
+  border: 1px solid var(--outline);
+}
+
+.sim-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+
+.sim-bar input[type='range'] {
+  flex: 1;
+  accent-color: var(--primary);
+}
+
+.panel-card {
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.setting-row select {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--outline);
+  border-radius: 10px;
+  padding: 6px 8px;
+  font-size: 14px;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 40;
+}
+
+.modal-card {
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 18px;
+  width: 100%;
+  max-width: 520px;
+  max-height: 86dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--outline);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--outline);
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.modal-body {
+  padding: 14px 18px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.license-pre {
+  white-space: pre-wrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  background: var(--surface);
+  padding: 10px;
+  border-radius: 10px;
+  max-height: 50dvh;
+  overflow-y: auto;
+}
